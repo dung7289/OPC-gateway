@@ -97,8 +97,8 @@ export default function Connections() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="font-heading text-xl font-bold text-slate-100">Connections</h1>
-          <p className="text-xs text-slate-400 mt-0.5">Quản lý kết nối PLC, Modbus, MQTT, OPC-DA & OPC-UA</p>
+          <h1 className="font-heading text-xl font-bold text-slate-100">Kênh Kết Nối</h1>
+          <p className="text-xs text-slate-400 mt-0.5">Quản lý kết nối PLC, Modbus, MQTT, OPC-DA &amp; OPC-UA</p>
         </div>
         {isAdmin && (
           <button
@@ -107,7 +107,7 @@ export default function Connections() {
             className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-[#0F172A] text-xs font-bold rounded-lg transition-colors shadow-sm cursor-pointer"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
-            Add Connection
+            Thêm Kết Nối
           </button>
         )}
       </div>
@@ -139,12 +139,12 @@ export default function Connections() {
             <table className="w-full text-sm min-w-[680px]">
               <thead className="bg-[#11192A] border-b border-slate-800 sticky top-0 z-10">
                 <tr>
-                  <th className="text-left px-5 py-3 font-heading text-xs font-semibold text-slate-400 uppercase tracking-wider">Name</th>
-                  <th className="text-left px-5 py-3 font-heading text-xs font-semibold text-slate-400 uppercase tracking-wider">Protocol</th>
-                  <th className="text-left px-5 py-3 font-heading text-xs font-semibold text-slate-400 uppercase tracking-wider">Endpoint / Host</th>
-                  <th className="text-left px-5 py-3 font-heading text-xs font-semibold text-slate-400 uppercase tracking-wider">Status</th>
-                  <th className="text-left px-5 py-3 font-heading text-xs font-semibold text-slate-400 uppercase tracking-wider">Tags (_System)</th>
-                  <th className="text-right px-5 py-3 font-heading text-xs font-semibold text-slate-400 uppercase tracking-wider">Actions</th>
+                  <th className="text-left px-5 py-3 font-heading text-xs font-semibold text-slate-400 uppercase tracking-wider whitespace-nowrap">Tên kênh</th>
+                  <th className="text-left px-5 py-3 font-heading text-xs font-semibold text-slate-400 uppercase tracking-wider whitespace-nowrap">Giao thức</th>
+                  <th className="text-left px-5 py-3 font-heading text-xs font-semibold text-slate-400 uppercase tracking-wider whitespace-nowrap">Địa chỉ / Máy chủ</th>
+                  <th className="text-left px-5 py-3 font-heading text-xs font-semibold text-slate-400 uppercase tracking-wider whitespace-nowrap">Trạng thái</th>
+                  <th className="text-left px-5 py-3 font-heading text-xs font-semibold text-slate-400 uppercase tracking-wider whitespace-nowrap">Tags (_System)</th>
+                  <th className="text-right px-5 py-3 font-heading text-xs font-semibold text-slate-400 uppercase tracking-wider whitespace-nowrap">Thao tác</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/80">

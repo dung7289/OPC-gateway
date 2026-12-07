@@ -403,8 +403,8 @@ function WriteValueDialog({ tag, onClose }) {
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
       <div className="bg-white rounded-xl p-6 shadow-2xl max-w-sm w-full mx-4">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="font-semibold text-gray-900">Write Value</h3>
-          <button onClick={onClose} className="p-1.5 hover:bg-gray-100 rounded-lg">
+          <h3 className="font-semibold text-gray-900">Ghi giá trị Tag</h3>
+          <button onClick={onClose} className="p-1.5 hover:bg-gray-100 rounded-lg cursor-pointer">
             <X className="w-4 h-4 text-gray-500" />
           </button>
         </div>
@@ -423,7 +423,7 @@ function WriteValueDialog({ tag, onClose }) {
                     : 'bg-gray-50 text-gray-700 border-gray-300 hover:bg-gray-100'
                 }`}
               >
-                TRUE (1)
+                BẬT (1)
               </button>
               <button
                 type="button"
@@ -434,7 +434,7 @@ function WriteValueDialog({ tag, onClose }) {
                     : 'bg-gray-50 text-gray-700 border-gray-300 hover:bg-gray-100'
                 }`}
               >
-                FALSE (0)
+                TẮT (0)
               </button>
             </div>
           ) : (
@@ -443,7 +443,7 @@ function WriteValueDialog({ tag, onClose }) {
               required
               value={value}
               onChange={(e) => setValue(e.target.value)}
-              placeholder={`Enter ${tag.data_type} value`}
+              placeholder={`Nhập giá trị (${tag.data_type})...`}
               className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           )}
@@ -453,14 +453,14 @@ function WriteValueDialog({ tag, onClose }) {
               onClick={onClose}
               className="px-4 py-2 text-sm text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors cursor-pointer"
             >
-              Cancel
+              Hủy
             </button>
             <button
               type="submit"
               disabled={loading || value === ''}
               className="px-4 py-2 text-sm text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
             >
-              {loading ? 'Writing...' : 'Write'}
+              {loading ? 'Đang ghi...' : 'Ghi xuống'}
             </button>
           </div>
         </form>
@@ -1169,30 +1169,20 @@ export default function Tags() {
 
   return (
     <div className="space-y-4">
-      {/* Top action bar (Sticky pinned beneath top header) */}
-      <div className="sticky top-14 z-20 glass-panel rounded-xl shadow-md p-3.5 mb-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 transition-all">
+      {/* Top action bar (Project-level import/export & scanners) */}
+      <div className="glass-panel rounded-xl shadow-md p-3.5 mb-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-            <Layers className="w-5 h-5 text-blue-600" /> Tag Management
+          <h1 className="font-heading text-xl font-bold text-slate-100 flex items-center gap-2">
+            <Layers className="w-5 h-5 text-blue-400" /> Quản lý Tag
           </h1>
-          <p className="text-xs text-gray-500 mt-0.5">
-            Quản lý cây thư mục Channels & Groups giống Kepware • Nhập xuất Excel chống trùng lặp tag
+          <p className="text-xs text-slate-400 mt-0.5">
+            Quản lý cây thư mục Kênh &amp; Nhóm theo chuẩn Kepware • Nhập/xuất Excel chống trùng lặp tag
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {isAdmin && (
             <>
-              {/* Nút Tạo Thư Mục Mới */}
-              <button
-                onClick={() => openCreateGroup(selectedTree.connId, null)}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg transition-colors cursor-pointer"
-                title="Tạo thêm thư mục (Group) mới cho Connection"
-              >
-                <FolderPlus className="w-4 h-4 text-amber-600" />
-                + Thư Mục Mới
-              </button>
-
               {/* Nút Tải Mẫu Excel */}
               <button
                 onClick={handleDownloadTemplate}
@@ -1217,7 +1207,7 @@ export default function Tags() {
                 title="Nhập tags từ Excel (tự động phân vào thư mục & bỏ qua tag trùng lặp)"
               >
                 <Upload className="w-3.5 h-3.5 text-green-600" />
-                Import Excel
+                Nhập Excel
               </button>
             </>
           )}
@@ -1229,7 +1219,7 @@ export default function Tags() {
             title="Xuất tags ra file Excel"
           >
             <FileSpreadsheet className="w-3.5 h-3.5 text-blue-600" />
-            Export Excel
+            Xuất Excel
           </button>
 
           {isAdmin && (
@@ -1273,15 +1263,6 @@ export default function Tags() {
                 <Cpu className="w-4 h-4 text-amber-600" />
                 Scan TIA S7
               </button>
-
-              {/* Add Tag */}
-              <button
-                onClick={() => { setEditTag(null); setShowForm(true); }}
-                className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors shadow-sm cursor-pointer ml-1"
-              >
-                <Plus className="w-4 h-4" />
-                Add Tag
-              </button>
             </>
           )}
         </div>
@@ -1291,10 +1272,10 @@ export default function Tags() {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 items-start">
         
         {/* CỘT TRÁI: KEPWARE TREEVIEW (CHANNELS & FOLDERS) */}
-        <div className="lg:col-span-1 bg-white rounded-xl border border-gray-200 shadow-sm p-4 space-y-3 sticky top-[125px] max-h-[calc(100vh-145px)] overflow-y-auto">
+        <div className="lg:col-span-1 bg-white rounded-xl border border-gray-200 shadow-sm p-4 space-y-3 lg:sticky lg:top-20 lg:max-h-[calc(100vh-100px)] overflow-y-auto">
           <div className="flex items-center justify-between pb-2 border-b border-gray-100">
             <span className="text-xs font-bold uppercase tracking-wider text-gray-500 flex items-center gap-1.5">
-              <Folder className="w-4 h-4 text-amber-500" /> Channels & Groups
+              <Folder className="w-4 h-4 text-amber-500" /> Kênh &amp; Thư mục
             </span>
             {isAdmin && (
               <button
@@ -1535,7 +1516,7 @@ export default function Tags() {
                     title={selectedTree.type === 'group' ? `Thêm Tag vào thư mục '${selectedTree.group}'` : 'Thêm Tag mới'}
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    Add Tag
+                    Thêm Tag
                   </button>
 
                   {/* Tạo Thư Mục Mới / Thư Mục Con */}
@@ -1547,28 +1528,8 @@ export default function Tags() {
                     <FolderPlus className="w-3.5 h-3.5 text-amber-600" />
                     {selectedTree.type === 'group' ? '+ Thư Mục Con' : '+ Thư Mục'}
                   </button>
-
-                  {/* Import Excel */}
-                  <button
-                    onClick={() => fileInputRef.current?.click()}
-                    className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-green-800 bg-green-50 hover:bg-green-100 border border-green-200 rounded-lg transition-colors cursor-pointer"
-                    title="Nhập tags từ Excel"
-                  >
-                    <Upload className="w-3.5 h-3.5 text-green-600" />
-                    Import Excel
-                  </button>
                 </>
               )}
-
-              {/* Export Excel */}
-              <button
-                onClick={handleExportExcel}
-                className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition-colors cursor-pointer"
-                title="Xuất tags ra file Excel"
-              >
-                <FileSpreadsheet className="w-3.5 h-3.5 text-blue-600" />
-                Export Excel
-              </button>
 
               {isAdmin && (
                 <>

@@ -64,6 +64,26 @@ def _normalize_username(username: str) -> str:
     return re.sub(r"\s+", "", (username or "").strip()).lower()
 
 
+def is_using_default_password(username: str, stored_hash: str) -> bool:
+    """Return True if the seeded 'admin' or 'viewer' account still uses its initial password."""
+    uname = _normalize_username(username)
+    if uname == "admin":
+        return verify_password("admin123", stored_hash)
+    if uname == "viewer":
+        return verify_password("viewer123", stored_hash)
+    return False
+
+
+async def check_user_default_password(user_id: int) -> bool:
+    """Query DB for a user's stored hash and check if they still use the seeded default password."""
+    async with get_db() as db:
+        async with db.execute("SELECT username, password_hash FROM users WHERE id = ?", (user_id,)) as cur:
+            row = await cur.fetchone()
+    if not row:
+        return False
+    return is_using_default_password(row["username"], row["password_hash"])
+
+
 def _user_row_to_dict(row) -> Dict[str, Any]:
     return {
         "id": row["id"],
@@ -145,7 +165,11 @@ async def authenticate_user(
         async with db.execute("SELECT * FROM users WHERE id = ?", (row["id"],)) as cur:
             fresh_row = await cur.fetchone()
 
-    return raw_token, ttl, _user_row_to_dict(fresh_row)
+    user_dict = _user_row_to_dict(fresh_row)
+    user_dict["using_default_password"] = is_using_default_password(
+        fresh_row["username"], fresh_row["password_hash"]
+    )
+    return raw_token, ttl, user_dict
 
 
 async def get_user_by_token(raw_token: Optional[str]) -> Optional[Dict[str, Any]]:

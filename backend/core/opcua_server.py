@@ -17,7 +17,6 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-import os
 import sys
 from pathlib import Path
 from typing import Any, Dict, Optional
@@ -33,7 +32,6 @@ else:
 
 _OPCUA_AVAILABLE = False
 try:
-    import opcua
     from opcua import Server, ua
     _OPCUA_AVAILABLE = True
 except ImportError:

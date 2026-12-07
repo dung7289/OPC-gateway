@@ -5,15 +5,18 @@ Authentication & User Management API endpoints (/api/auth).
 from __future__ import annotations
 
 import logging
-from typing import Literal, Optional
+import re
+import time
+from typing import Dict, List, Literal, Optional
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
 from api.logs import add_log
 from core.auth_service import (
     authenticate_user,
     change_own_password,
+    check_user_default_password,
     create_user,
     delete_user,
     list_users,
@@ -24,6 +27,30 @@ from core.auth_service import (
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
+
+_LOGIN_WINDOW_SEC = 60.0
+_MAX_FAILS_PER_USER_IP = 6
+_MAX_FAILS_PER_IP = 15
+_failed_attempts: Dict[str, List[float]] = {}
+
+
+def _prune_attempts(key: str, now: float) -> List[float]:
+    cutoff = now - _LOGIN_WINDOW_SEC
+    recent = [ts for ts in _failed_attempts.get(key, []) if ts > cutoff]
+    if recent:
+        _failed_attempts[key] = recent
+    else:
+        _failed_attempts.pop(key, None)
+    return recent
+
+
+def _record_failed_attempt(u_key: str, ip_key: str, now: float) -> None:
+    if len(_failed_attempts) > 5000:
+        _failed_attempts.clear()
+    for key in (u_key, ip_key):
+        recent = _prune_attempts(key, now)
+        recent.append(now)
+        _failed_attempts[key] = recent
 
 
 class LoginRequest(BaseModel):
@@ -63,14 +90,40 @@ def _require_admin(request: Request) -> dict:
 
 @router.post("/login")
 @router.post("/login/")
-async def login_endpoint(payload: LoginRequest):
+async def login_endpoint(payload: LoginRequest, request: Request, response: Response):
     """Authenticate username + password and issue a Bearer session token."""
+    client_ip = request.client.host if request.client else "unknown"
+    uname = re.sub(r"\s+", "", (payload.username or "").strip()).lower()
+    u_key = f"u:{client_ip}:{uname}"
+    ip_key = f"ip:{client_ip}"
+    now = time.time()
+
+    u_recent = _prune_attempts(u_key, now)
+    ip_recent = _prune_attempts(ip_key, now)
+    if len(u_recent) >= _MAX_FAILS_PER_USER_IP or len(ip_recent) >= _MAX_FAILS_PER_IP:
+        oldest = min(u_recent[0] if u_recent else now, ip_recent[0] if ip_recent else now)
+        wait_sec = max(1, int(_LOGIN_WINDOW_SEC - (now - oldest)))
+        raise HTTPException(
+            status_code=429,
+            detail=f"Quá nhiều lần đăng nhập sai liên tiếp. Vui lòng thử lại sau {wait_sec} giây.",
+        )
+
     res = await authenticate_user(payload.username, payload.password, remember=payload.remember)
     if not res:
+        _record_failed_attempt(u_key, ip_key, time.time())
         await add_log("WARNING", "auth", f"Đăng nhập thất bại cho tài khoản '{payload.username.strip()}'")
         raise HTTPException(status_code=401, detail="Tên đăng nhập hoặc mật khẩu không đúng (hoặc tài khoản đã bị khóa).")
 
+    _failed_attempts.pop(u_key, None)
     token, expires_in, user = res
+    response.set_cookie(
+        key="gw_token",
+        value=token,
+        max_age=expires_in,
+        httponly=True,
+        samesite="strict",
+        path="/api",
+    )
     await add_log("INFO", "auth", f"Người dùng '{user['username']}' ({user['role']}) đã đăng nhập")
     return {
         "token": token,
@@ -81,11 +134,12 @@ async def login_endpoint(payload: LoginRequest):
 
 @router.post("/logout")
 @router.post("/logout/")
-async def logout_endpoint(request: Request):
+async def logout_endpoint(request: Request, response: Response):
     """Revoke current session token."""
     token = getattr(request.state, "token", None)
     user = getattr(request.state, "user", None)
     await revoke_token(token)
+    response.delete_cookie(key="gw_token", path="/api")
     if user:
         await add_log("INFO", "auth", f"Người dùng '{user['username']}' đã đăng xuất")
     return {"message": "Đã đăng xuất an toàn"}
@@ -98,7 +152,10 @@ async def get_current_user(request: Request):
     user = getattr(request.state, "user", None)
     if not user:
         raise HTTPException(status_code=401, detail="Phiên đăng nhập không hợp lệ hoặc đã hết hạn.")
-    return user
+    return {
+        **user,
+        "using_default_password": await check_user_default_password(user["id"]),
+    }
 
 
 @router.post("/change-password")

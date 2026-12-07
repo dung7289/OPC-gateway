@@ -1516,11 +1516,12 @@ export default function UsrM100Control() {
 
             <button
               type="button"
+              disabled={previewPackets.length === 0}
               onClick={() => setShowPreview((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-slate-300 bg-[#0F172A] border border-slate-700 rounded-lg cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-slate-300 bg-[#0F172A] border border-slate-700 rounded-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Eye className="w-3.5 h-3.5 text-sky-400" />
-              {showPreview ? 'Ẩn Preview JSON' : 'Xem Preview JSON'}
+              {previewPackets.length > 0 && showPreview ? 'Ẩn Preview JSON' : 'Xem Preview JSON'}
             </button>
           </div>
 
@@ -1850,7 +1851,7 @@ export default function UsrM100Control() {
                       type="button"
                       onClick={handleSaveDeviceBuffer}
                       disabled={saveBufferMutation.isPending || activeDevice.points.length === 0}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg cursor-pointer disabled:opacity-40"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg cursor-pointer disabled:opacity-65 disabled:cursor-not-allowed"
                     >
                       <Save className="w-3.5 h-3.5" />
                       Lưu vùng đệm
@@ -1869,7 +1870,7 @@ export default function UsrM100Control() {
                           })
                         }
                         disabled={queryMutation.isPending || activeDevice.points.length === 0}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-sky-300 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 rounded-lg cursor-pointer disabled:opacity-40"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-sky-300 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 rounded-lg cursor-pointer disabled:opacity-65 disabled:cursor-not-allowed"
                       >
                         <RefreshCw className="w-3.5 h-3.5" />
                         Query (r_data)
@@ -1880,7 +1881,11 @@ export default function UsrM100Control() {
                       type="button"
                       onClick={handlePublishBatch}
                       disabled={publishMutation.isPending || activeDevice.points.length === 0}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-[#0F172A] rounded-lg cursor-pointer disabled:opacity-40"
+                      className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg transition-colors ${
+                        publishMutation.isPending || activeDevice.points.length === 0
+                          ? 'bg-slate-800 text-slate-300 border border-slate-600 cursor-not-allowed'
+                          : 'bg-emerald-500 hover:bg-emerald-400 text-[#0F172A] cursor-pointer'
+                      }`}
                     >
                       <Send className="w-3.5 h-3.5" />
                       Publish Lô ({selectedPoints.size > 0 ? selectedPoints.size : activeDevice.points.length})

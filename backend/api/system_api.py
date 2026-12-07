@@ -17,7 +17,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from api.logs import add_log
-from api.tags import _EXTRA_COLS, _EXTRA_COLS_SQL, _EXTRA_PLACEHOLDERS, _extra_from_row
+from api.tags import _EXTRA_COLS_SQL, _EXTRA_PLACEHOLDERS, _extra_from_row
 from core.data_logger import DataLogger
 from core.driver_manager import DriverManager
 from core.forward_engine import ForwardEngine

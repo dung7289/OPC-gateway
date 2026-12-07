@@ -5,7 +5,7 @@ API endpoints for IoT Gateway (ForwardEngine) configuration, lifecycle, and test
 from __future__ import annotations
 
 import copy
-from typing import List, Optional
+from typing import List
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
 

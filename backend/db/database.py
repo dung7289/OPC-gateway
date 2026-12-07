@@ -4,7 +4,6 @@ Handles SQLite connection and schema initialization using aiosqlite.
 """
 
 import aiosqlite
-import asyncio
 import sys
 from contextlib import asynccontextmanager
 from pathlib import Path

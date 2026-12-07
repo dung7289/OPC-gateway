@@ -10,7 +10,7 @@ Also exposes add_log() as a convenience helper for other modules.
 from __future__ import annotations
 
 import logging
-from typing import List, Optional
+from typing import Optional
 
 from fastapi import APIRouter, Query
 
@@ -19,6 +19,9 @@ from db.database import get_db
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/logs", tags=["logs"])
+
+_MAX_EVENT_LOGS = 10_000
+_log_insert_counter = 0
 
 
 # ------------------------------------------------------------------
@@ -35,12 +38,21 @@ async def add_log(level: str, source: str, message: str) -> None:
     source  : str  – name of the originating module
     message : str  – human-readable description
     """
+    global _log_insert_counter
     try:
         async with get_db() as db:
             await db.execute(
                 "INSERT INTO event_logs (level, source, message) VALUES (?, ?, ?)",
                 (level.upper(), source, message),
             )
+            _log_insert_counter += 1
+            if _log_insert_counter == 1 or _log_insert_counter % 200 == 0:
+                await db.execute(
+                    "DELETE FROM event_logs WHERE id <= COALESCE("
+                    "(SELECT id FROM event_logs ORDER BY id DESC LIMIT 1 OFFSET ?), 0"
+                    ")",
+                    (_MAX_EVENT_LOGS,),
+                )
             await db.commit()
     except Exception as exc:
         logger.error("add_log failed: %s", exc)

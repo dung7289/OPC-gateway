@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { Outlet, useNavigate } from 'react-router-dom';
+import { Link, Outlet, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import Sidebar from './Sidebar';
 import useStore from '../store/useStore';
 import { logoutApi } from '../api/auth';
-import { Wifi, WifiOff, Menu, ShieldCheck, Eye, LogOut } from 'lucide-react';
+import { Wifi, WifiOff, Menu, ShieldCheck, Eye, LogOut, AlertTriangle, X } from 'lucide-react';
 
 export default function Layout() {
   const navigate = useNavigate();
@@ -14,6 +14,7 @@ export default function Layout() {
   const user = useStore((s) => s.user);
   const clearAuth = useStore((s) => s.clearAuth);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [dismissPwdWarn, setDismissPwdWarn] = useState(false);
 
   const isAdmin = user?.role === 'admin';
 
@@ -26,7 +27,7 @@ export default function Layout() {
     queryClient.clear();
     clearAuth();
     toast.success('Đã đăng xuất');
-    navigate('/login', { replace: true });
+    navigate('/login', { replace: true, state: null });
   };
 
   return (
@@ -102,6 +103,30 @@ export default function Layout() {
             )}
           </div>
         </header>
+
+        {/* Default Admin Password Warning Banner */}
+        {isAdmin && user?.using_default_password && !dismissPwdWarn && (
+          <div className="bg-amber-500/12 border-b border-amber-500/30 px-4 sm:px-6 py-2 flex items-center justify-between gap-3 text-xs text-amber-200">
+            <div className="flex items-center gap-2 min-w-0">
+              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
+              <span>
+                <strong>Cảnh báo bảo mật:</strong> Tài khoản <code className="font-mono text-amber-100">{user.username}</code> đang dùng mật khẩu mặc định. Hãy{' '}
+                <Link to="/system" className="underline font-semibold text-emerald-300 hover:text-emerald-200">
+                  vào Hệ thống &amp; Sao lưu đổi mật khẩu ngay
+                </Link>
+                .
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setDismissPwdWarn(true)}
+              className="p-1 text-amber-300 hover:text-white rounded cursor-pointer shrink-0"
+              aria-label="Ẩn cảnh báo mật khẩu mặc định"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
 
         {/* Viewer Read-Only Banner */}
         {user && !isAdmin && (

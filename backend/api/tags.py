@@ -251,7 +251,7 @@ async def create_tag_group(payload: TagGroupCreate):
             )
             await db.commit()
             group_id = cursor.lastrowid
-        except Exception as exc:
+        except Exception:
             raise HTTPException(status_code=400, detail="Group already exists or invalid data")
 
     await add_log("INFO", "tags", f"Tag group '{payload.name}' created")

@@ -28,6 +28,14 @@ const queryClient = new QueryClient({
   },
 });
 
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
+
 function ProtectedShell() {
   const token = useStore((s) => s.token);
   const user = useStore((s) => s.user);
@@ -77,6 +85,7 @@ function AppContent() {
 
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route element={<ProtectedShell />}>
@@ -95,6 +104,7 @@ function AppContent() {
       </Routes>
       <Toaster
         position="top-right"
+        containerStyle={{ top: 64 }}
         toastOptions={{
           duration: 3500,
           style: {

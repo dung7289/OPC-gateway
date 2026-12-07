@@ -782,30 +782,30 @@ export default function Dashboard() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         <StatCard
           icon={Plug}
-          label="Connections"
+          label="Kênh kết nối"
           value={connections.length}
-          sublabel={`${connectedCount} online`}
+          sublabel={`${connectedCount} trực tuyến`}
           accentClass="bg-sky-500/15 text-sky-400 border-sky-500/30"
         />
         <StatCard
           icon={Tag}
-          label="Total Tags"
+          label="Tổng số Tag"
           value={tags.length}
           sublabel={`${groupedSections.length} thư mục đang hiển thị`}
           accentClass="bg-violet-500/15 text-violet-400 border-violet-500/30"
         />
         <StatCard
           icon={Activity}
-          label="Good Quality"
+          label="Chất lượng Tốt"
           value={goodQualityCount}
-          sublabel={tags.length ? `${Math.round((goodQualityCount / tags.length) * 100)}% healthy` : '0%'}
+          sublabel={tags.length ? `${Math.round((goodQualityCount / tags.length) * 100)}% ổn định` : '0%'}
           accentClass="bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
         />
         <StatCard
           icon={Wifi}
-          label="WebSocket Stream"
-          value={isConnected ? 'Live' : 'Offline'}
-          sublabel={isConnected ? 'Realtime telemetry' : 'Reconnecting...'}
+          label="Luồng WebSocket"
+          value={isConnected ? 'Trực tiếp' : 'Ngoại tuyến'}
+          sublabel={isConnected ? 'Dữ liệu thời gian thực' : 'Đang kết nối lại...'}
           accentClass={
             isConnected
               ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
@@ -821,7 +821,7 @@ export default function Dashboard() {
             <div className="flex items-center gap-2">
               <BarChart3 className="w-4 h-4 text-emerald-400" aria-hidden="true" />
               <h2 className="font-heading text-base font-bold text-slate-100">
-                Realtime Charts ({selectedTagIds.length}/{MAX_CHARTS})
+                Biểu đồ Thời gian thực ({selectedTagIds.length}/{MAX_CHARTS})
               </h2>
             </div>
             <button
@@ -1114,14 +1114,14 @@ export default function Dashboard() {
               <table className="w-full text-xs">
                 <thead className="bg-[#11192A] border-b border-slate-800 text-slate-400 sticky top-0 z-10">
                   <tr>
-                    <th className="px-3 py-2.5 w-14 text-center font-semibold">Biểu đồ</th>
-                    <th className="px-3 py-2.5 text-left font-semibold">Tên Tag</th>
-                    <th className="px-3 py-2.5 text-left font-semibold">Địa chỉ</th>
-                    <th className="px-3 py-2.5 text-left font-semibold">Giá trị Live</th>
-                    <th className="px-3 py-2.5 text-left font-semibold">Kiểu</th>
-                    <th className="px-3 py-2.5 text-left font-semibold">Chất lượng</th>
-                    <th className="px-3 py-2.5 text-right font-semibold">Cập nhật</th>
-                    <th className="px-3 py-2.5 w-14 text-center font-semibold">Ghi</th>
+                    <th className="px-3 py-2.5 w-14 text-center font-semibold whitespace-nowrap">Biểu đồ</th>
+                    <th className="px-3 py-2.5 text-left font-semibold whitespace-nowrap">Tên Tag</th>
+                    <th className="px-3 py-2.5 text-left font-semibold whitespace-nowrap">Địa chỉ</th>
+                    <th className="px-3 py-2.5 text-left font-semibold whitespace-nowrap">Giá trị Live</th>
+                    <th className="px-3 py-2.5 text-left font-semibold whitespace-nowrap">Kiểu</th>
+                    <th className="px-3 py-2.5 text-left font-semibold whitespace-nowrap">Chất lượng</th>
+                    <th className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">Cập nhật</th>
+                    <th className="px-3 py-2.5 w-14 text-center font-semibold whitespace-nowrap">Ghi</th>
                   </tr>
                 </thead>
                 <tbody>

@@ -119,9 +119,6 @@ _PUBLIC_API_PATHS = {
     "/api/health",
     "/api/auth/login",
     "/api/auth/login/",
-    "/api/docs",
-    "/api/redoc",
-    "/api/openapi.json",
 }
 
 _VIEWER_ALLOWED_POST_PATHS = {
@@ -154,6 +151,8 @@ async def auth_rbac_middleware(request: Request, call_next):
     token = ""
     if auth_header.lower().startswith("bearer "):
         token = auth_header[7:].strip()
+    if not token and method == "GET" and path in {"/api/docs", "/api/redoc", "/api/openapi.json"}:
+        token = (request.cookies.get("gw_token") or "").strip()
 
     user = await get_user_by_token(token)
     if not user:
@@ -245,18 +244,27 @@ for d in candidate_dirs:
         break
 
 if dist_dir and (dist_dir / "index.html").exists():
+    dist_root = dist_dir.resolve()
     if (dist_dir / "assets").exists():
         app.mount("/assets", StaticFiles(directory=str(dist_dir / "assets")), name="assets")
 
     @app.get("/{full_path:path}", include_in_schema=False)
     async def serve_spa(full_path: str):
-        if full_path.startswith(("api", "ws")):
-            from fastapi import HTTPException
+        from fastapi import HTTPException
+        if full_path.startswith(("api/", "ws/")) or full_path in ("api", "ws"):
             raise HTTPException(status_code=404, detail="Not found")
-        target_file = dist_dir / full_path
-        if full_path and target_file.is_file():
-            return FileResponse(target_file)
-        return FileResponse(dist_dir / "index.html")
+        if "\\" in full_path or ".." in Path(full_path).parts:
+            raise HTTPException(status_code=404, detail="Not found")
+        if full_path:
+            try:
+                candidate = (dist_root / full_path).resolve()
+            except Exception:
+                raise HTTPException(status_code=404, detail="Not found")
+            if not candidate.is_relative_to(dist_root):
+                raise HTTPException(status_code=404, detail="Not found")
+            if candidate.is_file():
+                return FileResponse(candidate)
+        return FileResponse(dist_root / "index.html")
 else:
     @app.get("/", tags=["health"])
     async def root_health():

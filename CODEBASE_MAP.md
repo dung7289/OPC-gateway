@@ -235,6 +235,17 @@
 - **Chuẩn hóa khung cuộn có giới hạn chiều cao & gỡ `overflow-hidden` chặn sticky**:
   - Áp dụng đồng bộ trên toàn bộ 21 bảng dữ liệu thuộc 13 tệp trang & modal: `Dashboard.jsx`, `Connections.jsx`, `Tags.jsx`, `Logs.jsx`, `Historian.jsx`, `SystemSettings.jsx` (2 bảng), `UsrM100Control.jsx` (3 bảng), `Docs.jsx` (5 bảng), `OpcDaBrowserModal.jsx`, `OpcUaBrowserModal.jsx`, `AutoTagModal.jsx`, `FindReplaceModal.jsx`, `S7ImportModal.jsx` (2 bảng).
 
+### Đợt 23: Gia cố bảo mật, tự động dọn log & tối ưu giao diện đồng bộ Tiếng Việt
+- **Bảo mật & Vận hành 24/7 (`backend/`)**:
+  - Chặn Path Traversal trên `serve_spa` (`backend/main.py`) bằng `is_relative_to(dist_dir.resolve())` và chặn `..` / `\`.
+  - Khóa `/api/docs`, `/api/redoc`, `/api/openapi.json` khỏi truy cập ẩn danh (yêu cầu Bearer token hoặc cookie `gw_token` `HttpOnly; SameSite=Strict` gắn sau khi đăng nhập).
+  - Bổ sung Rate Limit chống dò mật khẩu trên `/api/auth/login` (tối đa 6 lần sai/60s theo tài khoản+IP và 15 lần/60s theo IP -> trả HTTP `429`), kèm cờ `using_default_password` cảnh báo khi `admin`/`viewer` vẫn dùng mật khẩu mặc định (`backend/core/auth_service.py`, `backend/api/auth_api.py`).
+  - Tự động cắt gọn bảng `event_logs` tối đa 10.000 bản ghi mới nhất trong `add_log()` (`backend/api/logs.py`) và dọn sạch 11 import thừa / 1 biến thừa (`pyflakes` = 0).
+- **Tinh chỉnh Giao diện & Tiếng Việt (`frontend/src/`)**:
+  - Thêm `ScrollToTop` khi chuyển trang và dời `Toaster` xuống dưới thanh header (`top: 64px`) để không che nút `Đăng xuất` (`App.jsx`); thêm banner nhắc đổi mật khẩu mặc định trong `Layout.jsx`.
+  - Bỏ thanh tiêu đề sticky gây đè chữ lên cây thư mục và loại bỏ nút Import/Export Excel trùng lặp trên `Tags.jsx`; cố định chân nút (`Hủy / Tạo Tag`) và bỏ lặp gợi ý trong `TagForm.jsx`.
+  - Nâng tương phản nút trạng thái khóa và đồng bộ nút Preview JSON trên `UsrM100Control.jsx`; Việt hóa đồng bộ tiêu đề/bảng trên `Dashboard.jsx`, `Connections.jsx`, `Tags.jsx`, `Logs.jsx`.
+
 ---
 
 ## 3. CƠ SỞ DỮ LIỆU SQLITE (`backend/gateway.db`)

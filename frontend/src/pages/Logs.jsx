@@ -77,8 +77,8 @@ export default function Logs() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="font-heading text-xl font-bold text-slate-100">Event Logs</h1>
-          <p className="text-xs text-slate-400 mt-0.5">Nhật ký hệ thống & chẩn đoán kết nối (tự làm mới mỗi 5s)</p>
+          <h1 className="font-heading text-xl font-bold text-slate-100">Nhật ký Hệ thống</h1>
+          <p className="text-xs text-slate-400 mt-0.5">Nhật ký vận hành &amp; chẩn đoán kết nối (tự làm mới mỗi 5s)</p>
         </div>
         <div className="flex gap-2">
           <button
@@ -87,7 +87,7 @@ export default function Logs() {
             className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg transition-colors cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-            Refresh
+            Làm mới
           </button>
           {isAdmin && (
             <button
@@ -99,7 +99,7 @@ export default function Logs() {
               className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-white bg-red-600 hover:bg-red-500 rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-              Clear All
+              Xóa tất cả
             </button>
           )}
         </div>
@@ -160,7 +160,7 @@ export default function Logs() {
           <div className="flex items-center justify-center h-48 text-slate-400">
             <div className="text-center">
               <div className="w-8 h-8 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
-              <p className="text-xs font-mono">Loading logs...</p>
+              <p className="text-xs font-mono">Đang tải nhật ký...</p>
             </div>
           </div>
         ) : filteredLogs.length === 0 ? (
@@ -173,10 +173,10 @@ export default function Logs() {
             <table className="w-full text-xs min-w-[700px]">
               <thead className="bg-[#11192A] border-b border-slate-800 sticky top-0 z-10">
                 <tr>
-                  <th className="text-left px-4 py-3 font-heading font-semibold text-slate-400 uppercase tracking-wider w-44">Timestamp</th>
-                  <th className="text-left px-4 py-3 font-heading font-semibold text-slate-400 uppercase tracking-wider w-24">Level</th>
-                  <th className="text-left px-4 py-3 font-heading font-semibold text-slate-400 uppercase tracking-wider w-36">Source</th>
-                  <th className="text-left px-4 py-3 font-heading font-semibold text-slate-400 uppercase tracking-wider">Message</th>
+                  <th className="text-left px-4 py-3 font-heading font-semibold text-slate-400 uppercase tracking-wider w-44">Thời gian</th>
+                  <th className="text-left px-4 py-3 font-heading font-semibold text-slate-400 uppercase tracking-wider w-24">Mức độ</th>
+                  <th className="text-left px-4 py-3 font-heading font-semibold text-slate-400 uppercase tracking-wider w-36">Nguồn</th>
+                  <th className="text-left px-4 py-3 font-heading font-semibold text-slate-400 uppercase tracking-wider">Nội dung</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/80">

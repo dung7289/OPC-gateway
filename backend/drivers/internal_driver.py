@@ -27,7 +27,7 @@ import operator
 import random
 import re
 import time
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, Tuple
 
 from drivers.base_driver import BaseDriver
 
